@@ -1,6 +1,6 @@
 # Decisions
 
-This is a deployment CLI for an existing noVNC interface. Use Windows PowerShell, Bash and Python standard library for compatibility with the owner’s PC and Linux VPS. Keep the repository private. Use a separate nginx process and Docker network namespace. Never reload other services.
+This is a deployment CLI for an existing noVNC interface. Use Windows PowerShell, Bash and Python standard library for compatibility with the owner’s PC and Linux VPS. Keep the repository private. Use a dedicated nginx site and Docker network namespace. Never reload other services.
 
 ## Paid later
 

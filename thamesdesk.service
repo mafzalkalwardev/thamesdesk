@@ -1,0 +1,16 @@
+[Unit]
+Description=ThamesDesk isolated desktop
+After=docker.service network-online.target
+Wants=docker.service network-online.target
+StartLimitBurst=0
+StartLimitIntervalSec=600
+[Service]
+Type=simple
+RuntimeDirectory=thamesdesk
+RuntimeDirectoryMode=0750
+ExecStart=/bin/bash /opt/thamesdesk/start.sh
+ExecStop=-/usr/bin/docker stop thamesdesk
+Restart=always
+RestartSec=30
+[Install]
+WantedBy=multi-user.target

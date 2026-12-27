@@ -1,0 +1,22 @@
+server {
+    listen 443 ssl;
+    server_name thamesdesk.89.168.127.135.nip.io;
+    ssl_certificate /etc/letsencrypt/live/thamesdesk.89.168.127.135.nip.io/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/thamesdesk.89.168.127.135.nip.io/privkey.pem;
+    auth_basic "ThamesDesk";
+    add_header X-Frame-Options DENY always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+    location = / { return 302 /vnc.html; }
+    auth_basic_user_file /etc/thamesdesk/htpasswd;
+    location / {
+        if ($host != thamesdesk.89.168.127.135.nip.io) { return 403; }
+        if ($http_origin !~* "^$|^https://thamesdesk[.]89[.]168[.]127[.]135[.]nip[.]io$") { return 403; }
+        proxy_pass http://unix:/run/thamesdesk/browser.sock:;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Authorization "";
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400s;
+    }
+}

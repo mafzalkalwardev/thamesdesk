@@ -1,37 +1,85 @@
 #!/bin/bash
 set -euo pipefail
+trap 'echo "ThamesDesk stopped at line $LINENO. No login issued." >&2' ERR
 test "$EUID" = 0
 umask 077
-dir=/etc/indus-london
-cfg=$dir/wg.conf
-site=/etc/nginx/sites-enabled/indus-london
-for cmd in htpasswd curl docker ip nsenter wg wg-quick python3 nginx openssl systemctl; do command -v "$cmd" >/dev/null; done
-test "$(stat -c %u:%a "$cfg")" = 0:600
-python3 validate.py "$cfg" >/dev/null
-test -s /etc/letsencrypt/live/indus-london.89.168.127.135.nip.io/fullchain.pem
-test ! -e "$site" && test ! -L "$site" || exit 1
-test ! -e "$dir/login.password"
-test ! -e /etc/systemd/system/indus-london.service
-if docker volume inspect london-profile >/dev/null 2>&1; then echo 'Profile already exists'; exit 1; fi
-test -z "$(docker ps -aq --filter 'name=^/indus-london$')"
+for cmd in curl docker ip nsenter wg wg-quick python3 nginx openssl systemctl flock; do
+    command -v "$cmd" >/dev/null || { echo "Missing command: $cmd"; exit 1; }
+done
+exec 9>/run/thamesdesk-install.lock
+flock -n 9
+domain=thamesdesk.89.168.127.135.nip.io
+dir=/etc/thamesdesk
+site=/etc/nginx/sites-enabled/thamesdesk
+cert=/etc/letsencrypt/live/$domain
+web=/var/www/thamesdesk-acme
+test -d /etc/nginx/sites-enabled
 test "$(getent group www-data | cut -d: -f3)" = 33
+getent ahostsv4 "$domain" | awk '$1=="89.168.127.135"{ok=1} END{exit !ok}'
 nginx -t
-install -d -m 750 -g www-data "$dir"
-install -d -m 700 /opt/indus-london
-install -m 644 start.sh validate.py Dockerfile desktop.sh /opt/indus-london/
-docker build -t indus-london:local /opt/indus-london
-openssl rand -hex 24 > "$dir/login.password"
-htpasswd -iBc -C 12 "$dir/htpasswd" london < "$dir/login.password"
+docker info >/dev/null
+for script in *.sh; do bash -n "$script"; done
+python3 -m unittest -v
+python3 validate.py wg.conf >/dev/null
+test ! -L "$site"
+if ! test -f "$dir/managed"; then
+    for path in "$site" "$dir" /opt/thamesdesk /etc/systemd/system/thamesdesk.service; do test ! -e "$path"; done
+    test -z "$(docker ps -aq --filter 'name=^/thamesdesk$')"
+    if docker volume inspect thamesdesk-profile >/dev/null 2>&1; then echo 'Profile already exists'; exit 1; fi
+    if nginx -T 2>/dev/null | grep -F "$domain" >/dev/null; then echo 'Existing hostname in use'; exit 1; fi
+    install -d -m 750 -g www-data "$dir"
+    touch "$dir/managed"
+fi
+if test -e "$dir/wg.conf"; then cmp -s wg.conf "$dir/wg.conf" || { echo "Different profile already installed"; exit 1; }; fi
+install -m 600 wg.conf "$dir/wg.conf"
+install -d -m 700 /opt/thamesdesk
+install -m 644 start.sh validate.py Dockerfile desktop.sh /opt/thamesdesk/
+if ! systemctl is-active --quiet thamesdesk; then
+    docker build -t thamesdesk:local /opt/thamesdesk
+    install -m 644 thamesdesk.service /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable --now thamesdesk.service
+fi
+if ! test -s "$dir/login.password"; then openssl rand -hex 20 > "$dir/login.password"; fi
+printf 'london:%s\n' "$(openssl passwd -6 -stdin < "$dir/login.password")" > "$dir/htpasswd"
 chgrp www-data "$dir/htpasswd"
 chmod 640 "$dir/htpasswd"
-install -m 644 indus-london.service /etc/systemd/system/
-systemctl daemon-reload
-systemctl enable --now indus-london.service
-for i in {1..120}; do
-    if curl -fsS --unix-socket /run/indus-london/browser.sock http://localhost/vnc.html >/dev/null 2>&1; then break; fi
+for i in {1..150}; do
+    if curl -fsS --max-time 2 --unix-socket /run/thamesdesk/browser.sock http://localhost/vnc.html >/dev/null 2>&1 && docker exec thamesdesk pgrep -x chromium >/dev/null; then break; fi
     sleep 1
 done
-curl -fsS --unix-socket /run/indus-london/browser.sock http://localhost/vnc.html >/dev/null
-install -m 644 london.nginx "$site"
-if ! nginx -t || ! systemctl reload nginx; then unlink "$site"; exit 1; fi
-echo 'https://indus-london.89.168.127.135.nip.io/vnc.html (user london)'
+docker exec thamesdesk pgrep -x chromium >/dev/null
+docker exec thamesdesk python3 -c 'import socket; s=socket.create_connection(("127.0.0.1",5900),5); assert s.recv(12).startswith(b"RFB ")'
+curl -fsS --unix-socket /run/thamesdesk/browser.sock http://localhost/vnc.html >/dev/null
+install -d -m 755 "$web" "$web/.well-known" "$web/.well-known/acme-challenge"
+cat > http.nginx <<EOF
+server {
+    listen 80;
+    server_name $domain;
+    location ^~ /.well-known/acme-challenge/ { root $web; }
+    location / { return 301 https://$domain\$request_uri; }
+}
+EOF
+activate() {
+    if test -e "$site"; then cp "$site" old.site; fi
+    install -m 644 "$1" "$site"
+    if ! nginx -t || ! systemctl reload nginx; then
+        if test -f old.site; then cp old.site "$site"; else unlink "$site"; fi
+        return 1
+    fi
+}
+if ! test -s "$cert/fullchain.pem"; then
+    command -v certbot >/dev/null || { echo "Certbot required for HTTPS"; exit 1; }
+    activate http.nginx
+    certbot certonly --non-interactive --webroot -w "$web" -d "$domain" --cert-name "$domain" --deploy-hook 'nginx -t && systemctl reload nginx'
+fi
+cat http.nginx thamesdesk.nginx > final.nginx
+activate final.nginx
+url=https://$domain/vnc.html
+check=(curl --noproxy '*' --resolve "$domain:443:127.0.0.1" --max-time 10 -sS -o /dev/null -w '%{http_code}')
+test "$("${check[@]}" "$url")" = 401
+test "$(printf 'user = "london:%s"\n' "$(cat "$dir/login.password")" | "${check[@]}" -K - "$url")" = 200
+echo "ThamesDesk $url"
+echo "Username: london"
+printf 'Password: '
+cat "$dir/login.password"

@@ -1,1 +1,1 @@
-The VPS creates WireGuard in the host namespace and moves the interface into the container. Only the encrypted transport uses the host network. Browser DNS and IPv4 traffic use the dedicated interface. The gateway binds to loopback and reaches noVNC through a Unix socket.
+The VPS creates WireGuard in the host namespace and moves the interface into the container. Only the encrypted transport uses the host network. Browser DNS and IPv4 traffic use the dedicated interface. The gateway authenticates HTTPS requests and reaches noVNC through a Unix socket.

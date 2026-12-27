@@ -1,0 +1,12 @@
+name: test
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+      - run: for script in *.sh; do bash -n "$script"; done
+      - run: docker build -t thamesdesk:test .

@@ -1,1 +1,1 @@
-Keep /etc/thamesdesk private. Use separate VPN and SSH identities. Do not publish the local URL as a public endpoint. Keep keys, passwords and browser data out of Git. Report issues privately to the repository owner.
+Use HTTPS only. Keep /etc/thamesdesk, the SSH identity and browser profile private. Rotate the login if disclosed. Keep public ports for VNC, debugging and noVNC closed. Report issues privately to the repository owner.
