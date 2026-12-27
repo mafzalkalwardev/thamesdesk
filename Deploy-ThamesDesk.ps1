@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $server = 'ubuntu@89.168.127.135'
 $key = "$HOME\.ssh\oracle_indus"
 $options = @('-i',$key,'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=12')
-$files = @('Dockerfile','desktop.sh','install.sh','start.sh','thamesdesk.service','thamesdesk.nginx','validate.py','test_validate.py')
+$files = @('Dockerfile','chromium-seccomp.json','desktop.sh','install.sh','start.sh','thamesdesk.service','thamesdesk.nginx','validate.py','test_validate.py')
 foreach ($file in $files) {
     $path = Join-Path $PSScriptRoot $file
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $file" }

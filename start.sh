@@ -1,6 +1,22 @@
 #!/bin/bash
 set -euo pipefail
-cd /opt/thamesdesk
+cd "$(dirname "$(readlink -f "$0")")"
+security=(--security-opt "seccomp=$PWD/chromium-seccomp.json" --security-opt no-new-privileges=true)
+if [[ ${1:-} == --probe ]]; then
+    echo "Testing sandboxed Chromium with an isolated profile..."
+    if docker run --rm --network none --memory 1600m --pids-limit 512 --shm-size 256m \
+        "${security[@]}" --user desk --entrypoint /usr/bin/timeout thamesdesk:local \
+        -k 5 40 chromium --headless --disable-background-networking --no-first-run \
+        --user-data-dir=/tmp/td-probe --dump-dom 'data:text/html,<p>td-render-ok</p>' \
+        | grep -F 'td-render-ok' >/dev/null; then
+        echo "Sandbox render passed"
+        exit 0
+    fi
+    echo "Sandbox test failed. Inspect host restrictions below." >&2
+    sysctl kernel.unprivileged_userns_clone kernel.apparmor_restrict_unprivileged_userns user.max_user_namespaces 2>/dev/null || true
+    journalctl -k --since '2 minutes ago' --no-pager | grep -Ei 'apparmor=.*DENIED.*(chrom|userns)' | tail -5 || true
+    exit 1
+fi
 cfg=/etc/thamesdesk/wg.conf
 settings=$(python3 validate.py "$cfg")
 read -ra parts <<< "$settings"
@@ -21,7 +37,7 @@ if test -n "$owners"; then
     echo "Another container is using thamesdesk-profile. Refusing to share it." >&2
     exit 1
 fi
-cid=$(docker run -d --hostname thamesdesk --label app=thamesdesk --rm --name "$name" --network none --memory 1600m --cpus 1.5 --pids-limit 512 --shm-size=256m -v "$gate/resolv.conf:/etc/resolv.conf:ro" -v "$gate:/run/gate" -v thamesdesk-profile:/home/desk thamesdesk:local)
+cid=$(docker run -d "${security[@]}" --hostname thamesdesk --label app=thamesdesk --rm --name "$name" --network none --memory 1600m --cpus 1.5 --pids-limit 512 --shm-size=256m -v "$gate/resolv.conf:/etc/resolv.conf:ro" -v "$gate:/run/gate" -v thamesdesk-profile:/home/desk thamesdesk:local)
 cleanup() { docker stop "$cid" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 pid=$(docker inspect -f '{{.State.Pid}}' "$cid")

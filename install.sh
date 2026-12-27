@@ -33,9 +33,10 @@ fi
 if test -e "$dir/wg.conf"; then cmp -s wg.conf "$dir/wg.conf" || { echo "Different profile already installed"; exit 1; }; fi
 install -m 600 wg.conf "$dir/wg.conf"
 install -d -m 700 /opt/thamesdesk
-install -m 644 start.sh validate.py Dockerfile desktop.sh /opt/thamesdesk/
+install -m 644 start.sh chromium-seccomp.json validate.py Dockerfile desktop.sh /opt/thamesdesk/
 if ! systemctl is-active --quiet thamesdesk; then
     docker build -t thamesdesk:local /opt/thamesdesk
+    bash /opt/thamesdesk/start.sh --probe
     install -m 644 thamesdesk.service /etc/systemd/system/
     systemctl daemon-reload
     systemctl enable --now thamesdesk.service
