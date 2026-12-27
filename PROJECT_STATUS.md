@@ -1,5 +1,3 @@
-# INDUS London
+# ThamesDesk
 
-Repository copy and deployment preparation. Pending dedicated WireGuard key, VPS preflight, TLS, live browser and tunnel tests.
-
-Python profile validation passed with a synthetic profile and five invalid variants. Container and live network tests outstanding.
+Private deployment CLI. Import, rename, brief, issue and metadata complete. Desktop verification and release pending issue #1. Use the existing noVNC interface. Public SEO, new UI, hosted demo and screenshots skipped. Graphify unavailable.

@@ -1,6 +1,1 @@
-# Contributing
-
-- Read `PRD.md` and `AGENTS.md`.
-- Branch from `main`. Conventional commits.
-- `npm test` passes before a pull request.
-- UI changes keep `DESIGN.md`, including reduced motion and the four widths.
+Run python3 -m unittest -v and bash -n on each script. Keep real credentials off the issue tracker.

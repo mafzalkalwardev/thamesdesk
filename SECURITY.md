@@ -1,1 +1,1 @@
-Keep wg.conf root-only under /etc/indus-london. Restrict the browser socket to nginx. Rotate the generated account password after suspected disclosure. Never publish the profile, credentials or VPN config.
+Keep /etc/thamesdesk private. Use separate VPN and SSH identities. Do not publish the local URL as a public endpoint. Keep keys, passwords and browser data out of Git. Report issues privately to the repository owner.

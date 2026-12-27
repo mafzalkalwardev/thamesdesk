@@ -1,3 +1,3 @@
-# London browser
+# ThamesDesk
 
-Provide one persistent Chromium desktop over authenticated HTTPS and noVNC. Use only the London WireGuard route for browsing. Leave existing profiles, tunnels, ports, firewall and host routes unchanged. Require a verified GB exit before opening the desktop.
+Deliver a single-user Windows launcher and a persistent ARM64 Chromium desktop. Use an authenticated loopback listener over SSH. Leave the host routes and existing web services unchanged. Verify the GB exit before starting the desktop. Require a separate WireGuard key and profile. Never commit credentials.
