@@ -15,7 +15,7 @@ ThamesDesk runs a persistent Chromium desktop on an ARM64 VPS so you can use the
   <img src="docs/media/badges/python.png" alt="Python" width="87" height="28">
 </p>
 
-[**Open ThamesDesk**](https://thamesdesk.89.168.127.135.nip.io/vnc.html) · Sign-in required. Encrypted noVNC access and a UK exit were verified on 27 December 2026.
+[**Open ThamesDesk**](https://your-domain.example.com/vnc.html) · Sign-in required. Encrypted noVNC access and a UK exit were verified on 27 December 2026.
 
 ## What it does
 
