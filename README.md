@@ -14,7 +14,7 @@ ThamesDesk runs a persistent Chromium desktop on an ARM64 VPS so you can use the
   <img alt="Python" src="https://img.shields.io/badge/Python-081B35?logo=python&logoColor=fff">
 </p>
 
-**Live status** — [Deployment verification is pending](https://github.com/mafzalkalwardev/thamesdesk/issues/1). The planned address is `https://thamesdesk.89.168.127.135.nip.io/vnc.html`.
+[**Open ThamesDesk**](https://thamesdesk.89.168.127.135.nip.io/vnc.html) · Sign-in required. Encrypted noVNC access and a UK exit were verified on 27 December 2026.
 
 ## What it does
 
