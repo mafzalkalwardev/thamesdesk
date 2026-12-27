@@ -6,12 +6,13 @@
 
 ThamesDesk runs a persistent Chromium desktop on an ARM64 VPS so you can use the same browser from a phone or computer over HTTPS.
 
+<!-- Glyphs from Simple Icons 13.21.0 (CC0), https://github.com/simple-icons/simple-icons/tree/13.21.0/icons -->
 <p>
-  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-081B35?logo=googlechrome&logoColor=fff">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-081B35?logo=docker&logoColor=fff">
-  <img alt="WireGuard" src="https://img.shields.io/badge/WireGuard-081B35?logo=wireguard&logoColor=fff">
-  <img alt="NGINX" src="https://img.shields.io/badge/NGINX-081B35?logo=nginx&logoColor=fff">
-  <img alt="Python" src="https://img.shields.io/badge/Python-081B35?logo=python&logoColor=fff">
+  <img src="docs/media/badges/chromium.png" alt="Chromium" width="108" height="28">
+  <img src="docs/media/badges/docker.png" alt="Docker" width="87" height="28">
+  <img src="docs/media/badges/wireguard.png" alt="WireGuard" width="109" height="28">
+  <img src="docs/media/badges/nginx.png" alt="NGINX" width="86" height="28">
+  <img src="docs/media/badges/python.png" alt="Python" width="87" height="28">
 </p>
 
 [**Open ThamesDesk**](https://thamesdesk.89.168.127.135.nip.io/vnc.html) · Sign-in required. Encrypted noVNC access and a UK exit were verified on 27 December 2026.
