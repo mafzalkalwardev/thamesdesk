@@ -4,4 +4,4 @@ Private deployment CLI. Import, rename, brief, issue and metadata complete. Desk
 
 Public HTTPS requested. Local Windows 5.1 preflight and validator tests passed. Live GB, login, external reachability, restart and renewal checks pending. No release until verified.
 
-The README uses the existing map icon and a native Mermaid diagram. The Mermaid CLI was unavailable locally, so workflow.png was skipped. Source is in docs/media/workflow.mmd.
+The README uses the ThamesDesk river mark and a native Mermaid diagram. The Mermaid CLI was unavailable locally, so workflow.png was skipped. Source is in docs/media/workflow.mmd.

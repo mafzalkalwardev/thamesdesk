@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/logo.png" alt="ThamesDesk map and route icon" width="128">
+  <img src="docs/media/logo.png" alt="ThamesDesk logo, a white T crossed by a cyan river" width="128">
 </p>
 
 # ThamesDesk
@@ -7,11 +7,11 @@
 ThamesDesk runs a persistent Chromium desktop on an ARM64 VPS so you can use the same browser from a phone or computer over HTTPS.
 
 <p>
-  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-1F3D2B?logo=googlechrome&logoColor=fff">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-1F3D2B?logo=docker&logoColor=fff">
-  <img alt="WireGuard" src="https://img.shields.io/badge/WireGuard-1F3D2B?logo=wireguard&logoColor=fff">
-  <img alt="NGINX" src="https://img.shields.io/badge/NGINX-1F3D2B?logo=nginx&logoColor=fff">
-  <img alt="Python" src="https://img.shields.io/badge/Python-1F3D2B?logo=python&logoColor=fff">
+  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-081B35?logo=googlechrome&logoColor=fff">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-081B35?logo=docker&logoColor=fff">
+  <img alt="WireGuard" src="https://img.shields.io/badge/WireGuard-081B35?logo=wireguard&logoColor=fff">
+  <img alt="NGINX" src="https://img.shields.io/badge/NGINX-081B35?logo=nginx&logoColor=fff">
+  <img alt="Python" src="https://img.shields.io/badge/Python-081B35?logo=python&logoColor=fff">
 </p>
 
 **Live status** — [Deployment verification is pending](https://github.com/mafzalkalwardev/thamesdesk/issues/1). The planned address is `https://thamesdesk.89.168.127.135.nip.io/vnc.html`.
