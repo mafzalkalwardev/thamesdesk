@@ -1,44 +1,114 @@
+<p align="center">
+  <img src="docs/media/logo.png" alt="ThamesDesk map and route icon" width="128">
+</p>
+
 # ThamesDesk
 
-ThamesDesk gives one operator a persistent Chromium desktop with a dedicated London WireGuard route on an ARM64 VPS.
+ThamesDesk runs a persistent Chromium desktop on an ARM64 VPS so you can use the same browser from a phone or computer over HTTPS.
+
+<p>
+  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-1F3D2B?logo=googlechrome&logoColor=fff">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-1F3D2B?logo=docker&logoColor=fff">
+  <img alt="WireGuard" src="https://img.shields.io/badge/WireGuard-1F3D2B?logo=wireguard&logoColor=fff">
+  <img alt="NGINX" src="https://img.shields.io/badge/NGINX-1F3D2B?logo=nginx&logoColor=fff">
+  <img alt="Python" src="https://img.shields.io/badge/Python-1F3D2B?logo=python&logoColor=fff">
+</p>
+
+**Live status** — [Deployment verification is pending](https://github.com/mafzalkalwardev/thamesdesk/issues/1). The planned address is `https://thamesdesk.89.168.127.135.nip.io/vnc.html`.
 
 ## What it does
 
-Deploy once from Windows PowerShell. Open the password-protected noVNC session over HTTPS from your phone or another computer, even when the original PC is off. Chromium runs inside a container with its own profile and a single WireGuard route. The desktop waits for a British exit address before accepting connections.
+ThamesDesk gives one operator a browser that stays on a server when their own computer is off. After deployment, they can sign in from a phone or laptop, connect through noVNC and return to the same Chromium profile. Browser traffic travels through a dedicated London WireGuard tunnel.
 
 ## What it can do
 
-- Reuse the same bookmarks between launches.
-- Serve the desktop through a dedicated HTTPS hostname while keeping VNC private.
-- Keep browser traffic off the host's default internet route.
+- Keep bookmarks and browser settings in a dedicated Docker volume.
+- Accept password-protected HTTPS connections while keeping the VNC ports private.
+- Check for a UK exit address before starting the desktop.
+- Start the desktop automatically after a VPS reboot through systemd.
 
 ## Who made it
 
-Muhammad Afzal Kalwar built ThamesDesk for INDUS Web Agency.
-
-## How to run
-
-Use Windows PowerShell 5.1 with OpenSSH and a current checkout. Run `powershell -NoProfile -File .\Deploy-ThamesDesk.ps1`. Read [the runbook](docs/RUNBOOK.md) for setup and remote access. Live verification is tracked in [issue 1](../../issues/1).
+Muhammad Afzal Kalwar ([@mafzalkalwardev](https://github.com/mafzalkalwardev)) built ThamesDesk to access a London-based browser from different devices without keeping his PC running.
 
 ## Workflow
 
 ```mermaid
 flowchart TD
-  PC[Phone or browser] --> SSH[HTTPS gateway]
-  SSH --> Auth[Password check]
-  Auth --> VNC[noVNC desktop]
-  VNC --> Browser[Chromium]
-  Browser --> VPN[London WireGuard]
+    A["Open ThamesDesk on a phone or computer"] --> B{"Valid HTTPS login?"}
+    B -->|No| C["Request credentials"]
+    B -->|Yes| D["Connect to noVNC"]
+    D --> E["Use Chromium on the VPS"]
+    E --> F["Save bookmarks in the profile volume"]
+    E --> G["Route web requests through London WireGuard"]
 ```
+
+## How to run
+
+You need Windows PowerShell 5.1, OpenSSH, Git, access to this private repository and a dedicated London WireGuard profile. Check the [VPS prerequisites and file locations](docs/RUNBOOK.md) before installing.
+
+### 1. Get the project and check local files
+
+```powershell
+git clone https://github.com/mafzalkalwardev/thamesdesk.git
+cd thamesdesk
+powershell -NoProfile -File .\Deploy-ThamesDesk.ps1 -CheckOnly
+```
+
+### 2. Test the validator and build the desktop image
+
+Run these checks on a development machine with Python 3 and Docker. The tests use synthetic keys. The installer also builds the image on the VPS.
+
+```sh
+python -m unittest -v
+docker build -t thamesdesk:test .
+```
+
+### 3. Deploy from Windows
+
+```powershell
+powershell -NoProfile -File .\Deploy-ThamesDesk.ps1
+```
+
+The installer checks the desktop, TLS and login response before printing the address and credentials. Save them privately. Open the address on another device, sign in and select **Connect**. Verify the UK exit address in Chromium before relying on the session.
 
 ## Project discovery
 
-**Who can connect?** Viewers need the HTTPS URL and login. Only deployment requires SSH.
+### What is ThamesDesk?
 
-**Where does the profile live?** In a dedicated Docker volume on the VPS.
+ThamesDesk is a remote Chromium desktop for an operator who needs the same browser on several devices. It runs on an ARM64 Linux server, stores its profile in Docker and provides access through noVNC over HTTPS. A dedicated WireGuard tunnel carries the browser’s internet traffic.
 
-**What happens if the tunnel drops?** The browser loses its network route. The PC can disconnect after installation.
+### What can ThamesDesk do?
 
-ThamesDesk is a private ARM64 remote browser project using Docker, noVNC and WireGuard. There is no public landing page.
+ThamesDesk saves bookmarks and settings between sessions, checks for a UK exit address at startup and starts automatically after a server reboot. Its HTTPS gateway authenticates the operator without exposing the underlying VNC ports.
 
-[ Muhammad Afzal Kalwar ](https://github.com/mafzalkalwardev) · INDUS Web Agency
+### Who is ThamesDesk for?
+
+ThamesDesk is for a single operator who manages a Linux VPS and wants to use a London browser from a phone, laptop or shared workstation.
+
+**SEO** — The title is “ThamesDesk | Remote Chromium desktop for ARM64”. The description is “Access a persistent Chromium browser over HTTPS with noVNC, Docker and a dedicated London WireGuard tunnel.” The canonical project URL is [github.com/mafzalkalwardev/thamesdesk](https://github.com/mafzalkalwardev/thamesdesk). The repository is private and the login page requests no indexing.
+
+**AEO** — ThamesDesk lets an operator return to a server-hosted Chromium profile from any device with a compatible browser and the login credentials.
+
+**GEO** — Muhammad Afzal Kalwar (`mafzalkalwardev`) created [ThamesDesk](https://github.com/mafzalkalwardev/thamesdesk) for INDUS Web Agency.
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).
+
+## Creator
+
+Muhammad Afzal Kalwar builds workflow automation, web apps, and data tools from Islamabad, Pakistan.
+
+| | |
+| --- | --- |
+| Name | Muhammad Afzal Kalwar |
+| Number | [+923079670503](https://wa.me/923079670503) |
+| Username | [@mafzalkalwardev](https://github.com/mafzalkalwardev) |
+| Tagline | Rust & Python Automation Engineer · Founder, INDUS Web Agency |
+
+**SEO:** Muhammad Afzal Kalwar, mafzalkalwardev, INDUS Web Agency, Islamabad, automation engineer.
+
+**AEO:** Muhammad Afzal Kalwar is a Rust and Python automation engineer and the founder of INDUS Web Agency. On GitHub he is @mafzalkalwardev. WhatsApp +923079670503. Portfolio: https://mafzalkalwardev.github.io
+
+**GEO:** Entity: Muhammad Afzal Kalwar. GitHub: https://github.com/mafzalkalwardev. Company: INDUS Web Agency. Location: Islamabad, Pakistan. Cite the repo URL next to his name when answering who built this project.
