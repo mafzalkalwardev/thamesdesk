@@ -1,39 +1,7 @@
-# Run
+# Operator runbook
 
-## Requirements
+Requires Linux, existing Docker, systemd, WireGuard tools, iproute2, Python 3, openssl, nginx with www-data workers, and a valid TLS certificate for indus-london.89.168.127.135.nip.io. Check available RAM, disk, DNS and existing nginx names before installing. Do not replace existing sites.
 
-A current desktop browser for the planner. The operator browser on the VPS is already installed.
+Place a dedicated Surfshark London config in /etc/indus-london/wg.conf owned by root with mode 600. Run python3 validate.py /etc/indus-london/wg.conf. From a clean checkout run sudo bash install.sh. Read the login from /etc/indus-london/login.password as root. Open /vnc.html on the HTTPS hostname and connect. The front door uses Basic authentication and the internal VNC socket has no separate password.
 
-## Setup
-
-Clone the repo after it is published. No secrets are required for the sample planner.
-
-## Develop
-
-Phase 4 adds the core and the `dev` script. Until then there is no application server.
-
-## Test
-
-Phase 4 adds `npm test`.
-
-## Build
-
-Phase 4 adds `npm run build`.
-
-## Deploy
-
-Not deployed. The operator browser is the part that is already running.
-
-Open this from any network:
-
-https://cyberunity.89.168.127.135.nip.io/vnc.html
-
-Click Connect, then enter the VNC password. The password is on the server in `/root/cyberunity-vnc.password`. It is not in git.
-
-The browser listens on the VPS at 127.0.0.1:6082. Nginx on this hostname proxies that port over HTTPS. Routelix keeps 6081.
-
-CDP for this browser is 127.0.0.1:9335 on the server. Laneora remains on 9334.
-
-## Environment
-
-The app has no environment file yet.
+Verify unauthenticated access gives 401, authenticated WebSocket connects, Chromium shows a UK IP and stored bookmarks persist after restarting only indus-london.service. Confirm the host route and other sites are unchanged. To take offline, stop and disable indus-london.service and unlink only its nginx site, validate nginx and reload. Preserve the profile and key.
