@@ -1,8 +1,11 @@
-import pathlib, unittest
+import pathlib, re, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent
-LIVE_IP = ".".join(("89", "168", "127", "135"))
 SKIP_SUFFIXES = {".png", ".gif", ".jpg", ".jpeg", ".webp", ".ico"}
+PATTERNS = (
+    re.compile(r"thamesdesk\.\d{1,3}(?:\.\d{1,3}){3}\.nip\.io"),
+    re.compile(r"ubuntu@\d{1,3}(?:\.\d{1,3}){3}"),
+)
 
 
 class PublicRepo(unittest.TestCase):
@@ -14,6 +17,6 @@ class PublicRepo(unittest.TestCase):
             if ".git" in path.parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            if LIVE_IP in text or f"thamesdesk.{LIVE_IP}.nip.io" in text:
+            if any(pattern.search(text) for pattern in PATTERNS):
                 leaked.append(str(path.relative_to(ROOT)))
         self.assertEqual(leaked, [])
