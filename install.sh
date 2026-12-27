@@ -8,14 +8,25 @@ for cmd in curl docker ip nsenter wg wg-quick python3 nginx openssl systemctl fl
 done
 exec 9>/run/thamesdesk-install.lock
 flock -n 9
-domain=thamesdesk.89.168.127.135.nip.io
+domain=${THAMESDESK_HOST:-}
+vps_ip=${THAMESDESK_IP:-}
+if test -z "$domain" || test "$domain" = your-domain.example.com; then
+    echo "Set THAMESDESK_HOST to the HTTPS hostname (for example your-domain.example.com)"
+    exit 1
+fi
+if test -z "$vps_ip" || test "$vps_ip" = '<YOUR_VPS_IP>'; then
+    echo "Set THAMESDESK_IP to this VPS public IPv4 address"
+    exit 1
+fi
+[[ "$domain" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]] || { echo "Invalid THAMESDESK_HOST"; exit 1; }
+python3 -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$vps_ip" >/dev/null || { echo "Invalid THAMESDESK_IP"; exit 1; }
 dir=/etc/thamesdesk
 site=/etc/nginx/sites-enabled/thamesdesk
 cert=/etc/letsencrypt/live/$domain
 web=/var/www/thamesdesk-acme
 test -d /etc/nginx/sites-enabled
 test "$(getent group www-data | cut -d: -f3)" = 33
-getent ahostsv4 "$domain" | awk '$1=="89.168.127.135"{ok=1} END{exit !ok}'
+getent ahostsv4 "$domain" | awk -v ip="$vps_ip" '$1==ip{ok=1} END{exit !ok}'
 nginx -t
 docker info >/dev/null
 for script in *.sh; do bash -n "$script"; done
@@ -74,7 +85,9 @@ if ! test -s "$cert/fullchain.pem"; then
     activate http.nginx
     certbot certonly --non-interactive --webroot -w "$web" -d "$domain" --cert-name "$domain" --deploy-hook 'nginx -t && systemctl reload nginx'
 fi
-cat http.nginx thamesdesk.nginx > final.nginx
+domain_regex=$(printf '%s\n' "$domain" | sed 's/\./[.]/g')
+sed -e "s/your-domain\\[\\.\\]example\\[\\.\\]com/${domain_regex}/g" -e "s/your-domain\\.example\\.com/${domain}/g" thamesdesk.nginx > https.nginx
+cat http.nginx https.nginx > final.nginx
 activate final.nginx
 url=https://$domain/vnc.html
 check=(curl --noproxy '*' --resolve "$domain:443:127.0.0.1" --max-time 10 -sS -o /dev/null -w '%{http_code}')

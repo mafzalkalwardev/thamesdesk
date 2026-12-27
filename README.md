@@ -67,7 +67,11 @@ docker build -t thamesdesk:test .
 
 ### 3. Deploy from Windows
 
+Set the VPS address and HTTPS hostname, then run the launcher. If `THAMESDESK_HOST` is omitted and `THAMESDESK_IP` is an IPv4 address, the launcher uses `thamesdesk.<YOUR_VPS_IP>.nip.io`.
+
 ```powershell
+$env:THAMESDESK_IP = '<YOUR_VPS_IP>'
+$env:THAMESDESK_HOST = 'your-domain.example.com'
 powershell -NoProfile -File .\Deploy-ThamesDesk.ps1
 ```
 
