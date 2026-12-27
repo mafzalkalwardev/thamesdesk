@@ -13,9 +13,15 @@ umask 022
 printf 'nameserver %s\n' "${parts[@]:1}" > "$gate/resolv.conf"
 if docker inspect "$name" >/dev/null 2>&1; then
     test "$(docker inspect -f '{{index .Config.Labels "app"}}' "$name")" = thamesdesk
-    docker rm -f "$name"
+    docker stop -t 20 "$name"
+    if docker inspect "$name" >/dev/null 2>&1; then docker rm "$name"; fi
 fi
-cid=$(docker run -d --label app=thamesdesk --rm --name "$name" --network none --memory 1600m --cpus 1.5 --pids-limit 512 --shm-size=256m -v "$gate/resolv.conf:/etc/resolv.conf:ro" -v "$gate:/run/gate" -v thamesdesk-profile:/home/desk thamesdesk:local)
+owners=$(docker ps -q --filter volume=thamesdesk-profile)
+if test -n "$owners"; then
+    echo "Another container is using thamesdesk-profile. Refusing to share it." >&2
+    exit 1
+fi
+cid=$(docker run -d --hostname thamesdesk --label app=thamesdesk --rm --name "$name" --network none --memory 1600m --cpus 1.5 --pids-limit 512 --shm-size=256m -v "$gate/resolv.conf:/etc/resolv.conf:ro" -v "$gate:/run/gate" -v thamesdesk-profile:/home/desk thamesdesk:local)
 cleanup() { docker stop "$cid" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 pid=$(docker inspect -f '{{.State.Pid}}' "$cid")
@@ -36,6 +42,28 @@ if test "$country" != GB; then
     country=$(docker exec "$cid" curl -4fsS --max-time 12 https://www.cloudflare.com/cdn-cgi/trace | sed -n 's/^loc=//p')
 fi
 test "$country" = GB
+docker logs -f "$cid" 2>&1 | grep --line-buffered -Ei 'sandbox|singleton|namespace|fatal:|profile appears' >&2 &
+# The desktop is still waiting for the ready file. Only recover locks
+# belonging to this dedicated volume when no former owner is running.
+test "$(docker ps -q --no-trunc --filter volume=thamesdesk-profile)" = "$cid"
+lock=$(docker exec -u desk "$cid" readlink /home/desk/profile/SingletonLock || true)
+if [[ -n "$lock" ]]; then
+    [[ "$lock" =~ ^(thamesdesk|[a-f0-9]{12})-[0-9]+$ ]] || { echo "Unknown profile owner" >&2; exit 1; }
+    previous=${lock%-*}
+    if [[ "$previous" != thamesdesk ]]; then
+        running=$(docker ps -q --filter "id=$previous")
+        test -z "$running" || { echo "Previous owner is active" >&2; exit 1; }
+    fi
+    docker exec -u desk "$cid" bash -ec '
+        cd /home/desk/profile
+        test "$(readlink SingletonLock)" = "$1"
+        if pgrep -x chromium >/dev/null; then exit 1; fi
+        backup=$(mktemp -d ../saved-locks.XXXXXXXX)
+        for f in SingletonCookie SingletonSocket SingletonLock; do
+            if test -L "$f"; then mv -- "$f" "$backup/"; fi
+        done
+    ' bash "$lock"
+fi
 touch "$gate/ready"
 docker wait "$cid"
 exit 1
