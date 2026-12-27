@@ -1,7 +1,13 @@
+param([string]$ServerHost = '')
 $ErrorActionPreference = 'Stop'
+if (-not $ServerHost) {
+    if ($env:THAMESDESK_IP) { $ServerHost = $env:THAMESDESK_IP }
+}
+if (-not $ServerHost -or $ServerHost -eq '<YOUR_VPS_IP>') { throw 'Set THAMESDESK_IP or -ServerHost to the VPS address' }
+if ($ServerHost -notmatch '^(?:[^@]+@)?[A-Za-z0-9.-]+$') { throw 'Invalid server host' }
+if ($ServerHost -match '@') { $server = $ServerHost } else { $server = "ubuntu@$ServerHost" }
 $file = Join-Path $PSScriptRoot 'start.sh'
 $key = "$HOME\.ssh\oracle_indus"
-$server = 'ubuntu@89.168.127.135'
 $opts = @('-i',$key,'-o','StrictHostKeyChecking=yes','-o','BatchMode=yes')
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
 $policy = Join-Path $PSScriptRoot 'chromium-seccomp.json'
@@ -30,7 +36,9 @@ for n in $(seq 1 90); do
         sleep 8
         if docker exec thamesdesk pgrep -f '^[^ ]*chromium .*--type=renderer' >/dev/null 2>&1 && docker exec -u desk thamesdesk readlink /home/desk/profile/SingletonLock | grep -Eq '^thamesdesk-[0-9]+$'; then
             test "$(docker exec thamesdesk curl -4fsS --max-time 12 https://www.cloudflare.com/cdn-cgi/trace | sed -n 's/^loc=//p')" = GB || { echo 'UK exit recheck inconclusive'; exit 1; }
-            echo 'Chromium renderer and UK exit verified. Reconnect at https://thamesdesk.89.168.127.135.nip.io/vnc.html'
+            domain=$(awk '$1=="server_name" { gsub(/;/, "", $2); print $2; exit }' /etc/nginx/sites-enabled/thamesdesk)
+            test -n "$domain"
+            echo "Chromium renderer and UK exit verified. Reconnect at https://${domain}/vnc.html"
             exit 0
         fi
     fi
